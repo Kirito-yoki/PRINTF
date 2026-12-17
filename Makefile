@@ -1,10 +1,12 @@
 NAME = libftprintf.a
 
 CC = cc
+
 CFLAGS = -Wall -Wextra -Werror
 
-SRCS = ft_printf.c ft_printf_utils.c
-OBJS = $(SRCS:.c=.o)
+SRCS = ft_printf.c ft_printf_utils.c ft_printf_utils_2.c
+
+OBJS = ft_printf.o ft_printf_utils.o ft_printf_utils_2.o
 
 all: $(NAME)
 
@@ -22,4 +24,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: clean

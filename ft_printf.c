@@ -1,73 +1,57 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   ft_printf.c                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: airzane <airzane@student.1337.ma>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/12 18:46:05 by airzane           #+#    #+#             */
-/*   Updated: 2026/12/12 18:46:06 by airzane          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "ft_printf.h"
 
-static int	ft_unknown(char c)
-{
-	if (ft_putchar('%') == -1)
-		return (-1);
-	if (ft_putchar(c) == -1)
-		return (-1);
-	return (2);
-}
-
-static int	ft_convert(char c, va_list *args)
+int	ft_conversion(int c, va_list list)
 {
 	if (c == 'c')
-		return (ft_putchar(va_arg(*args, int)));
-	if (c == 's')
-		return (ft_putstr(va_arg(*args, char *)));
-	if (c == 'p')
-		return (ft_putptr(va_arg(*args, void *)));
-	if (c == 'd' || c == 'i')
-		return (ft_putnbr(va_arg(*args, int)));
-	if (c == 'u')
-		return (ft_putnbr_base(va_arg(*args, unsigned int), DEC));
-	if (c == 'x')
-		return (ft_putnbr_base(va_arg(*args, unsigned int), HEX_LOW));
-	if (c == 'X')
-		return (ft_putnbr_base(va_arg(*args, unsigned int), HEX_UP));
-	if (c == '%')
+		return (ft_putchar(va_arg(list, int)));
+	else if (c == 's')
+		return (ft_putstr(va_arg(list, char *)));
+	else if (c == 'p')
+		return (ft_putptr((unsigned long)va_arg(list, void *)));
+	else if (c == 'd' || c == 'i')
+		return (ft_putnbr(va_arg(list, int)));
+	else if (c == 'u')
+		return (ft_putunbr(va_arg(list, unsigned int)));
+	else if (c == 'x')
+		return (ft_puthex_lower(va_arg(list, unsigned int)));
+	else if (c == 'X')
+		return (ft_puthex_upper(va_arg(list, unsigned int)));
+	else if (c == '%')
 		return (ft_putchar('%'));
-	return (ft_unknown(c));
+	else if (c == '\0')
+		return (-1);
+	else
+	{
+		if (ft_putchar('%') == -1 || ft_putchar(c) == -1)
+			return (-1);
+		return (2);
+	}
 }
 
 int	ft_printf(const char *format, ...)
 {
-	va_list	args;
-	int		count;
-	int		ret;
+	va_list	list;
+	ssize_t	i;
+	ssize_t	ret;
 
+	i = 0;
 	if (!format)
 		return (-1);
-	va_start(args, format);
-	count = 0;
+	va_start(list, format);
 	while (*format)
 	{
-		if (*format == '%' && *(format + 1))
-			ret = ft_convert(*(++format), &args);
-		else if (*format == '%')
-			ret = -1;
-		else
+		if (*format != '%')
 			ret = ft_putchar(*format);
+		else
+			ret = ft_conversion(*(++format), list);
 		if (ret == -1)
 		{
-			va_end(args);
+			va_end(list);
 			return (-1);
 		}
-		count += ret;
+		i += ret;
 		format++;
 	}
-	va_end(args);
-	return (count);
+	va_end(list);
+	return (i);
 }

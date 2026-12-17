@@ -1,87 +1,70 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   ft_printf_utils.c                                  :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: airzane <airzane@student.1337.ma>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/12 18:45:57 by airzane           #+#    #+#             */
-/*   Updated: 2026/12/12 18:45:58 by airzane          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "ft_printf.h"
 
-int	ft_putchar(char c)
+int	ft_putchar(int c)
 {
 	return (write(1, &c, 1));
 }
 
-int	ft_putstr(char *s)
+int	ft_putstr(char *str)
 {
-	int	i;
+	size_t	i;
+	ssize_t	ret;
 
-	if (!s)
-		return (write(1, "(null)", 6));
+	if (!str)
+		return (ft_putstr("(null)"));
 	i = 0;
-	while (s[i])
+	while (str[i])
 		i++;
-	return (write(1, s, i));
+	ret = write(1, str, i);
+	if (ret < 0 || (size_t)ret != i)
+		return (-1);
+	return (i);
 }
 
-int	ft_putnbr_base(unsigned long long n, char *base)
+int	ft_putnbr(long n)
 {
-	unsigned long long	len;
-	int					count;
-	int					ret;
+	ssize_t	i;
+	ssize_t	ret;
 
-	len = 0;
-	while (base[len])
-		len++;
-	count = 0;
-	if (n >= len)
+	i = 0;
+	if (n < 0)
 	{
-		count = ft_putnbr_base(n / len, base);
-		if (count == -1)
+		n = -n;
+		ret = ft_putchar('-');
+		if (ret == -1)
 			return (-1);
+		i += ret;
 	}
-	ret = ft_putchar(base[n % len]);
-	if (ret == -1)
-		return (-1);
-	return (count + ret);
-}
-
-int	ft_putnbr(int n)
-{
-	long long	nb;
-	int			count;
-	int			ret;
-
-	nb = n;
-	count = 0;
-	if (nb < 0)
+	if (n >= 10)
 	{
-		if (ft_putchar('-') == -1)
+		ret = ft_putnbr(n / 10);
+		if (ret == -1)
 			return (-1);
-		count = 1;
-		nb = -nb;
+		i += ret;
 	}
-	ret = ft_putnbr_base(nb, DEC);
+	ret = ft_putchar('0' + n % 10);
 	if (ret == -1)
 		return (-1);
-	return (count + ret);
+	i += ret;
+	return (i);
 }
 
-int	ft_putptr(void *p)
+int	ft_putunbr(unsigned long n)
 {
-	int	ret;
+	ssize_t	i;
+	ssize_t	ret;
 
-	if (!p)
-		return (ft_putstr("(nil)"));
-	if (write(1, "0x", 2) == -1)
-		return (-1);
-	ret = ft_putnbr_base((unsigned long long)p, HEX_LOW);
+	i = 0;
+	if (n >= 10)
+	{
+		ret = ft_putunbr(n / 10);
+		if (ret == -1)
+			return (-1);
+		i += ret;
+	}
+	ret = ft_putchar('0' + n % 10);
 	if (ret == -1)
 		return (-1);
-	return (ret + 2);
+	i += ret;
+	return (i);
 }
